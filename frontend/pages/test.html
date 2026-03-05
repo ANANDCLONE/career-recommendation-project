@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aptitude Test — CareerPath Pro</title>
+    <meta name="description"
+        content="Take the CareerPath Pro aptitude test to discover which careers match your strengths." />
+    <link rel="stylesheet" href="../css/style.css" />
+    <style>
+        .test-layout {
+            padding-top: 90px;
+            padding-bottom: 60px;
+            min-height: 100vh;
+        }
+
+        .test-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        /* Test Progress */
+        .test-progress-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px 28px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .progress-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 20px;
+        }
+
+        .question-counter {
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 1.2rem;
+            white-space: nowrap;
+            background: var(--gradient-hero);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .progress-bar-wrap {
+            flex: 1;
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            margin-bottom: 24px;
+            animation: slideUp 0.4s ease;
+        }
+
+        .question-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.5;
+            color: var(--text-primary);
+            margin-bottom: 32px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .option-btn {
+            padding: 16px 20px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: var(--transition);
+            text-align: left;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.15);
+        }
+
+        .option-btn.correct {
+            border-color: var(--secondary);
+            background: rgba(6, 214, 160, 0.15);
+        }
+
+        .option-btn.wrong {
+            border-color: var(--accent);
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(108, 99, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            color: var(--primary-light);
+        }
+
+        .option-btn.selected .option-letter {
+            background: var(--primary);
+            color: white;
+        }
+
+        .option-btn.correct .option-letter {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .option-btn.wrong .option-letter {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Navigation */
+        .test-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        /* Question Dots */
+        .dots-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: var(--transition);
+            color: var(--text-muted);
+        }
+
+        .dot.answered {
+            background: rgba(108, 99, 255, 0.2);
+            border-color: var(--primary);
+            color: var(--primary-light);
+        }
+
+        .dot.current {
+            background: var(--gradient-purple);
+            border-color: transparent;
+            color: white;
+            box-shadow: var(--shadow-glow);
+        }
+
+        /* Results Screen */
+        .results-screen {
+            text-align: center;
+            animation: slideUp 0.5s ease;
+        }
+
+        .score-big {
+            font-family: var(--font-heading);
+            font-size: 5rem;
+            font-weight: 900;
+            background: var(--gradient-hero);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+
+        .setup-screen {
+            max-width: 560px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .setup-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 48px 40px;
+        }
+
+        @media (max-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .question-card {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar" id="navbar"></nav>
+
+    <div class="test-layout">
+        <div class="container">
+            <div class="test-header">
+                <div class="section-tag">🧠 Aptitude Test</div>
+                <h1>Test Your <span class="text-gradient">Strengths</span></h1>
+                <p>Answer 10 questions tailored to your stream. Results guide your career matches.</p>
+            </div>
+
+            <!-- SETUP SCREEN -->
+            <div id="setup-screen" class="setup-screen">
+                <div class="setup-card">
+                    <div style="font-size:3rem; margin-bottom:16px;">📝</div>
+                    <h2>Ready to Begin?</h2>
+                    <p style="margin: 12px 0 28px;">You'll get 10 questions based on your academic stream and year.
+                        There's no time limit — take your time!</p>
+                    <div class="form-group">
+                        <label class="form-label">Select Stream (or use your profile default)</label>
+                        <select id="stream-select" class="form-control">
+                            <option value="">Use my profile stream</option>
+                            <option value="Science">Science</option>
+                            <option value="Commerce">Commerce</option>
+                            <option value="Arts">Arts</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Select Year</label>
+                        <select id="year-select" class="form-control">
+                            <option value="">Use my profile year</option>
+                            <option value="11th">11th Standard</option>
+                            <option value="12th">12th Standard</option>
+                            <option value="Graduate">Graduate</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-full btn-lg" id="start-btn" onclick="startTest()">
+                        🚀 Start Test
+                    </button>
+                </div>
+            </div>
+
+            <!-- TEST SCREEN -->
+            <div id="test-screen" class="hidden">
+                <!-- Dots -->
+                <div class="dots-grid" id="dots-grid"></div>
+
+                <!-- Progress Bar -->
+                <div class="test-progress-bar">
+                    <div class="progress-info">
+                        <span class="question-counter" id="q-counter">Q 1 of 10</span>
+                        <div class="progress-bar-wrap">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="q-progress" style="width: 10%"></div>
+                            </div>
+                        </div>
+                        <span id="q-category" class="badge badge-primary">—</span>
+                    </div>
+                </div>
+
+                <!-- Question -->
+                <div class="question-card" id="question-card"></div>
+
+                <!-- Navigation -->
+                <div class="test-nav">
+                    <button class="btn btn-secondary" id="prev-btn" onclick="prevQuestion()" disabled>←
+                        Previous</button>
+                    <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()">Next →</button>
+                    <button class="btn btn-success hidden" id="submit-btn" onclick="submitTest()">✅ Submit Test</button>
+                </div>
+            </div>
+
+            <!-- RESULTS SCREEN -->
+            <div id="results-screen" class="hidden">
+                <div class="results-screen">
+                    <div style="font-size: 3rem; margin-bottom: 16px;" id="result-emoji">🎉</div>
+                    <div class="score-big" id="result-pct">0%</div>
+                    <h2 style="margin: 12px 0 8px;" id="result-msg">—</h2>
+                    <p id="result-sub">—</p>
+
+                    <div style="margin: 32px 0;">
+                        <div id="result-categories" style="max-width: 500px; margin: 0 auto; text-align: left;"></div>
+                    </div>
+
+                    <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 32px;">
+                        <a href="dashboard.html" class="btn btn-primary btn-lg">📊 View Dashboard</a>
+                        <button class="btn btn-secondary btn-lg" onclick="retakeTest()">🔄 Retake Test</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script>
+        if (!Auth.requireAuth()) { }
+        renderNavbar('test');
+
+        let questions = [];
+        let answers = {};
+        let currentIndex = 0;
+
+        async function startTest() {
+            const stream = document.getElementById('stream-select').value;
+            const year = document.getElementById('year-select').value;
+            const btn = document.getElementById('start-btn');
+
+            btn.innerHTML = '<span class="spinner"></span> Loading questions...';
+            btn.disabled = true;
+
+            try {
+                let url = '/aptitude-questions';
+                const params = new URLSearchParams();
+                if (stream) params.append('stream', stream);
+                if (year) params.append('year', year);
+                if (params.toString()) url += '?' + params.toString();
+
+                const data = await api.get(url);
+                questions = data.questions || [];
+
+                if (!questions.length) {
+                    Toast.error('No questions found for this stream/year. Please set your profile first.');
+                    btn.innerHTML = '🚀 Start Test';
+                    btn.disabled = false;
+                    return;
+                }
+
+                document.getElementById('setup-screen').classList.add('hidden');
+                document.getElementById('test-screen').classList.remove('hidden');
+                renderDots();
+                renderQuestion();
+
+            } catch (err) {
+                Toast.error(err.message);
+                btn.innerHTML = '🚀 Start Test';
+                btn.disabled = false;
+            }
+        }
+
+        function renderDots() {
+            const grid = document.getElementById('dots-grid');
+            grid.innerHTML = questions.map((_, i) => `
+        <div class="dot ${i === currentIndex ? 'current' : ''} ${answers[questions[i].id] ? 'answered' : ''}"
+             id="dot-${i}" onclick="jumpTo(${i})">${i + 1}</div>
+      `).join('');
+        }
+
+        function jumpTo(index) {
+            currentIndex = index;
+            renderDots();
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            const total = questions.length;
+            const selected = answers[q.id];
+
+            document.getElementById('q-counter').textContent = `Q ${currentIndex + 1} of ${total}`;
+            document.getElementById('q-progress').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('q-category').textContent = q.category;
+
+            const opts = [
+                { letter: 'A', text: q.option_a },
+                { letter: 'B', text: q.option_b },
+                { letter: 'C', text: q.option_c },
+                { letter: 'D', text: q.option_d },
+            ];
+
+            document.getElementById('question-card').innerHTML = `
+        <div class="question-meta">
+          <span class="badge badge-primary">Q${currentIndex + 1}</span>
+          <span class="badge ${q.difficulty === 'Easy' ? 'badge-success' : q.difficulty === 'Hard' ? 'badge-danger' : 'badge-warning'}">${q.difficulty}</span>
+        </div>
+        <div class="question-text">${q.question}</div>
+        <div class="options-grid">
+          ${opts.map(o => `
+            <button
+              class="option-btn ${selected === o.letter ? 'selected' : ''}"
+              id="opt-${o.letter}"
+              onclick="selectAnswer(${q.id}, '${o.letter}')"
+            >
+              <span class="option-letter">${o.letter}</span>
+              <span>${o.text}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+            // Nav buttons
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+            const isLast = currentIndex === total - 1;
+            document.getElementById('next-btn').classList.toggle('hidden', isLast);
+            document.getElementById('submit-btn').classList.toggle('hidden', !isLast);
+        }
+
+        function selectAnswer(qId, letter) {
+            answers[qId] = letter;
+            renderDots();
+            renderQuestion();
+            // Auto advance after a short delay
+            if (currentIndex < questions.length - 1) {
+                setTimeout(nextQuestion, 600);
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderDots();
+                renderQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderDots();
+                renderQuestion();
+            }
+        }
+
+        async function submitTest() {
+            const answered = Object.keys(answers).length;
+            if (answered < questions.length) {
+                const unanswered = questions.length - answered;
+                if (!confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`)) return;
+            }
+
+            const btn = document.getElementById('submit-btn');
+            btn.innerHTML = '<span class="spinner"></span> Submitting...';
+            btn.disabled = true;
+
+            try {
+                const data = await api.post('/submit-test', { answers });
+                showResults(data);
+            } catch (err) {
+                Toast.error(err.message);
+                btn.innerHTML = '✅ Submit Test';
+                btn.disabled = false;
+            }
+        }
+
+        function showResults(data) {
+            document.getElementById('test-screen').classList.add('hidden');
+            const rs = document.getElementById('results-screen');
+            rs.classList.remove('hidden');
+
+            const pct = parseFloat(data.percentage);
+            document.getElementById('result-pct').textContent = pct + '%';
+            document.getElementById('result-emoji').textContent = pct >= 80 ? '🏆' : pct >= 60 ? '🎯' : pct >= 40 ? '📚' : '💪';
+            document.getElementById('result-msg').textContent = `${data.total_score}/${data.max_score} Correct — ${scoreLabel(pct)}!`;
+            document.getElementById('result-sub').textContent = 'Your career recommendations have been updated based on this result.';
+
+            const catScores = data.category_scores || {};
+            document.getElementById('result-categories').innerHTML = `
+        <h3 style="margin-bottom: 16px; text-align: center;">Category Breakdown</h3>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          ${Object.entries(catScores).map(([cat, s]) => {
+                const p = Math.round((s.correct / s.total) * 100);
+                return `
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:5px;">
+                  <span style="color:var(--text-secondary)">${cat}</span>
+                  <span style="font-weight:600;color:${scoreColor(p)}">${s.correct}/${s.total}</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:${p}%; background:${scoreColor(p)}"></div>
+                </div>
+              </div>
+            `;
+            }).join('')}
+        </div>
+      `;
+
+            Toast.success('Test submitted! Check your dashboard for career recommendations.');
+        }
+
+        function retakeTest() {
+            questions = [];
+            answers = {};
+            currentIndex = 0;
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('setup-screen').classList.remove('hidden');
+            document.getElementById('start-btn').innerHTML = '🚀 Start Test';
+            document.getElementById('start-btn').disabled = false;
+        }
+    </script>
+</body>
+
+</html>

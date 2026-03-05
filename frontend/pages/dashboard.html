@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — CareerPath Pro</title>
+    <meta name="description" content="Your career guidance dashboard — test results, recommendations, and progress." />
+    <link rel="stylesheet" href="../css/style.css" />
+    <style>
+        .dashboard-layout {
+            padding-top: 90px;
+            padding-bottom: 60px;
+            min-height: 100vh;
+        }
+
+        .dashboard-header {
+            margin-bottom: 40px;
+        }
+
+        .user-greeting {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .user-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--gradient-purple);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .user-info h2 {
+            margin-bottom: 4px;
+        }
+
+        .user-info p {
+            font-size: 0.88rem;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-mini {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: var(--transition);
+        }
+
+        .stat-mini:hover {
+            border-color: var(--border-active);
+            transform: translateY(-2px);
+        }
+
+        .stat-mini-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .stat-mini-info .val {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-mini-info .lbl {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-header h3 {
+            font-size: 1rem;
+        }
+
+        .panel-body {
+            padding: 24px;
+        }
+
+        /* Score display */
+        .score-display {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            margin-bottom: 28px;
+        }
+
+        .score-circle {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0deg, var(--secondary) calc(var(--pct) * 3.6deg), rgba(255, 255, 255, 0.08) calc(var(--pct) * 3.6deg));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .score-circle-inner {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .score-pct {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-hero);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .score-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* Category bars */
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .category-item {}
+
+        .category-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+
+        .category-item-header span:first-child {
+            color: var(--text-secondary);
+        }
+
+        .category-item-header span:last-child {
+            font-weight: 600;
+        }
+
+        /* Recommendation cards */
+        .rec-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .rec-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .rec-item:hover {
+            border-color: var(--border-active);
+            background: rgba(108, 99, 255, 0.08);
+        }
+
+        .rec-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            background: rgba(108, 99, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .rec-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .rec-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+
+        .rec-desc {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .match-badge {
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--secondary);
+            white-space: nowrap;
+        }
+
+        /* Quick actions */
+        .quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 18px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .action-btn:hover {
+            border-color: var(--border-active);
+            background: rgba(108, 99, 255, 0.08);
+            transform: translateX(4px);
+            color: var(--text-primary);
+        }
+
+        .action-btn-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .action-btn-text .title {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .action-btn-text .sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .no-data .icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar" id="navbar"></nav>
+
+    <div class="dashboard-layout">
+        <div class="container">
+            <!-- USER GREETING -->
+            <div class="dashboard-header">
+                <div class="user-greeting">
+                    <div class="user-avatar" id="user-avatar">?</div>
+                    <div class="user-info">
+                        <h2 id="user-name">Loading...</h2>
+                        <p id="user-meta">—</p>
+                    </div>
+                </div>
+
+                <!-- STATS ROW -->
+                <div class="stats-row">
+                    <div class="stat-mini">
+                        <div class="stat-mini-icon bg-purple">🧠</div>
+                        <div class="stat-mini-info">
+                            <div class="val" id="stat-score">—</div>
+                            <div class="lbl">Last Test Score</div>
+                        </div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-icon bg-green">🎯</div>
+                        <div class="stat-mini-info">
+                            <div class="val" id="stat-recs">—</div>
+                            <div class="lbl">Recommended Careers</div>
+                        </div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-icon bg-orange">📚</div>
+                        <div class="stat-mini-info">
+                            <div class="val" id="stat-careers">—</div>
+                            <div class="lbl">My Careers</div>
+                        </div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-icon bg-blue">🔥</div>
+                        <div class="stat-mini-info">
+                            <div class="val" id="stat-tests">—</div>
+                            <div class="lbl">Tests Taken</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAIN GRID -->
+            <div class="dashboard-grid">
+                <!-- LEFT: Results + Recs -->
+                <div style="display: flex; flex-direction: column; gap: 24px;">
+                    <!-- Test Results Panel -->
+                    <div class="panel" id="results-panel">
+                        <div class="panel-header">
+                            <h3>📊 Latest Test Results</h3>
+                            <a href="test.html" class="btn btn-primary btn-sm">Take New Test</a>
+                        </div>
+                        <div class="panel-body">
+                            <div id="results-content">
+                                <div class="no-data">
+                                    <div class="icon">📝</div>
+                                    <p>No test taken yet. <a href="test.html">Take your first aptitude test!</a></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations Panel -->
+                    <div class="panel" id="recs-panel">
+                        <div class="panel-header">
+                            <h3>🎯 Career Recommendations</h3>
+                            <a href="careers.html" class="btn btn-secondary btn-sm">Browse All</a>
+                        </div>
+                        <div class="panel-body">
+                            <div id="recs-content">
+                                <div class="no-data">
+                                    <div class="icon">🎯</div>
+                                    <p>Complete the aptitude test to get personalized recommendations.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Quick Actions -->
+                <div style="display: flex; flex-direction: column; gap: 24px;">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>⚡ Quick Actions</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="quick-actions">
+                                <a href="test.html" class="action-btn">
+                                    <div class="action-btn-icon bg-purple">🧠</div>
+                                    <div class="action-btn-text">
+                                        <div class="title">Take Aptitude Test</div>
+                                        <div class="sub">10 questions • 10 mins</div>
+                                    </div>
+                                </a>
+                                <a href="careers.html" class="action-btn">
+                                    <div class="action-btn-icon bg-green">💼</div>
+                                    <div class="action-btn-text">
+                                        <div class="title">Explore Careers</div>
+                                        <div class="sub">Browse 15+ career paths</div>
+                                    </div>
+                                </a>
+                                <a href="skills.html" class="action-btn">
+                                    <div class="action-btn-icon bg-orange">📚</div>
+                                    <div class="action-btn-text">
+                                        <div class="title">Skill Resources</div>
+                                        <div class="sub">Courses, videos & more</div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- My Careers -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>⭐ My Careers</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div id="my-careers-content">
+                                <div class="no-data">
+                                    <div class="icon">⭐</div>
+                                    <p>No careers saved yet.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script>
+        if (!Auth.requireAuth()) { }
+
+        renderNavbar('dashboard');
+
+        const user = Auth.getUser();
+
+        function init() {
+            if (user) {
+                const initials = user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+                document.getElementById('user-avatar').textContent = initials;
+                document.getElementById('user-name').textContent = `Welcome back, ${user.name}! 👋`;
+                document.getElementById('user-meta').textContent =
+                    `${user.stream || 'Stream not set'} · ${user.year || 'Year not set'} · ${user.email}`;
+            }
+            loadDashboard();
+        }
+
+        async function loadDashboard() {
+            try {
+                // Load test history
+                const historyData = await api.get('/test-history');
+                const history = historyData.history || [];
+                document.getElementById('stat-tests').textContent = history.length;
+
+                if (history.length > 0) {
+                    const latest = history[0];
+                    document.getElementById('stat-score').textContent = `${latest.percentage}%`;
+                    renderTestResults(latest);
+
+                    // Load recommendations
+                    const recData = await api.get('/recommendations');
+                    const recs = recData.recommendations || [];
+                    document.getElementById('stat-recs').textContent = recs.length;
+                    renderRecommendations(recs);
+                } else {
+                    document.getElementById('stat-score').textContent = '0%';
+                    document.getElementById('stat-recs').textContent = '0';
+                }
+
+                // Load my careers
+                const myCareerData = await api.get('/my-careers');
+                const myCareers = myCareerData.careers || [];
+                document.getElementById('stat-careers').textContent = myCareers.length;
+                renderMyCareers(myCareers);
+
+            } catch (err) {
+                // Might not have test history yet — that's ok
+                document.getElementById('stat-score').textContent = '0%';
+                document.getElementById('stat-recs').textContent = '0';
+                document.getElementById('stat-tests').textContent = '0';
+                document.getElementById('stat-careers').textContent = '0';
+            }
+        }
+
+        function renderTestResults(result) {
+            const catScores = result.category_scores || {};
+            const pct = parseFloat(result.percentage);
+
+            document.getElementById('results-content').innerHTML = `
+        <div class="score-display">
+          <div class="score-circle" style="--pct: ${pct}">
+            <div class="score-circle-inner">
+              <div class="score-pct">${pct}%</div>
+              <div class="score-label">${scoreLabel(pct)}</div>
+            </div>
+          </div>
+          <div>
+            <h3>${result.total_score}/${result.max_score} Correct</h3>
+            <p style="font-size:0.85rem; margin-top:4px;">
+              <span class="badge ${pct >= 70 ? 'badge-success' : pct >= 50 ? 'badge-warning' : 'badge-danger'}">
+                ${scoreLabel(pct)}
+              </span>
+            </p>
+          </div>
+        </div>
+        <div class="category-list">
+          ${Object.entries(catScores).map(([cat, data]) => {
+                const p = Math.round((data.correct / data.total) * 100);
+                return `
+              <div class="category-item">
+                <div class="category-item-header">
+                  <span>${cat}</span>
+                  <span style="color: ${scoreColor(p)}">${data.correct}/${data.total}</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: ${p}%; background: ${scoreColor(p)}"></div>
+                </div>
+              </div>
+            `;
+            }).join('')}
+        </div>
+      `;
+        }
+
+        function renderRecommendations(recs) {
+            if (!recs.length) return;
+            document.getElementById('recs-content').innerHTML = `
+        <div class="rec-list">
+          ${recs.map(r => `
+            <div class="rec-item" onclick="window.location.href='careers.html'">
+              <div class="rec-icon">${careerIcon(r.icon || 'briefcase')}</div>
+              <div class="rec-info">
+                <div class="rec-name">${r.career}</div>
+                <div class="rec-desc">${r.avg_salary || ''} · ${r.growth_rate || ''}</div>
+              </div>
+              <div class="match-badge">${r.match_score}%</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+        }
+
+        function renderMyCareers(careers) {
+            if (!careers.length) return;
+            document.getElementById('my-careers-content').innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          ${careers.map(c => `
+            <div class="rec-item" onclick="window.location.href='skills.html?career=${encodeURIComponent(c.name)}'">
+              <div class="rec-icon">${careerIcon(c.icon)}</div>
+              <div class="rec-info">
+                <div class="rec-name">${c.name}</div>
+                <div class="rec-desc">${c.avg_salary}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

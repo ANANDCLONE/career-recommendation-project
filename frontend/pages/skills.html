@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skill Resources — CareerPath Pro</title>
+    <meta name="description"
+        content="Browse all learning resources by skill category to build your career-ready skillset." />
+    <link rel="stylesheet" href="../css/style.css" />
+    <style>
+        .skills-layout {
+            padding-top: 90px;
+            padding-bottom: 60px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            margin-bottom: 48px;
+        }
+
+        .skills-container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* Sidebar */
+        .skills-sidebar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            position: sticky;
+            top: 90px;
+        }
+
+        .sidebar-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .category-nav {
+            list-style: none;
+        }
+
+        .category-nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-nav-item:hover {
+            background: rgba(108, 99, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        .category-nav-item.active {
+            background: rgba(108, 99, 255, 0.12);
+            color: var(--primary-light);
+            border-left-color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Skills Content */
+        .skills-content {}
+
+        .category-group {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .category-group-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .category-group-body {
+            padding: 20px 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 14px;
+        }
+
+        .skill-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .skill-card:hover {
+            border-color: var(--border-active);
+            background: rgba(108, 99, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .skill-card-icon {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .skill-card-name {
+            font-weight: 700;
+            font-size: 0.92rem;
+            margin-bottom: 4px;
+        }
+
+        .skill-card-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Resource Panel */
+        .resource-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            position: sticky;
+            top: 90px;
+        }
+
+        .resource-list {
+            padding: 20px 24px;
+        }
+
+        .resource-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 10px;
+            transition: var(--transition);
+        }
+
+        .resource-row:hover {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.06);
+        }
+
+        .resource-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .resource-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .resource-title {
+            font-weight: 600;
+            font-size: 0.88rem;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .resource-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 900px) {
+            .skills-container {
+                grid-template-columns: 1fr;
+            }
+
+            .skills-sidebar {
+                position: static;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar" id="navbar"></nav>
+
+    <div class="skills-layout">
+        <div class="container">
+            <div class="page-header">
+                <div class="section-tag">📚 Skill Resources</div>
+                <h1>Build Your <span class="text-gradient">Skillset</span></h1>
+                <p style="margin-top: 12px;">Click any skill to see curated learning resources from top platforms.</p>
+            </div>
+
+            <div class="skills-container">
+                <!-- SIDEBAR -->
+                <div class="skills-sidebar">
+                    <div class="sidebar-header">📂 Categories</div>
+                    <ul class="category-nav" id="category-nav">
+                        <li class="category-nav-item active" data-cat="All" onclick="filterByCategory('All', this)">🌐
+                            All Skills</li>
+                    </ul>
+                </div>
+
+                <!-- SKILLS GRID -->
+                <div id="skills-content">
+                    <div style="text-align:center; padding: 60px; color: var(--text-muted);">
+                        <div class="spinner spinner-lg" style="margin: 0 auto 16px;"></div>
+                        <p>Loading skills...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESOURCE MODAL -->
+    <div class="modal-overlay hidden" id="resource-modal">
+        <div class="modal" style="max-width: 640px;">
+            <button class="modal-close"
+                onclick="document.getElementById('resource-modal').classList.add('hidden')">✕</button>
+            <div id="resource-modal-content"></div>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script>
+        renderNavbar('skills');
+
+        const catIcons = {
+            'Technical': '⚙️',
+            'Analytical': '📊',
+            'Business': '💼',
+            'Soft Skills': '🤝',
+            'Creative': '🎨',
+        };
+
+        let allSkills = [];
+        let currentCategory = 'All';
+
+        async function init() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const preCareer = urlParams.get('career');
+
+            try {
+                const data = await api.get('/all-skills');
+                allSkills = data.skills || [];
+                buildSidebar();
+                renderSkills(allSkills);
+
+                // If a career was passed in URL, auto-show skill gap
+                if (preCareer) {
+                    showCareerSkills(preCareer);
+                }
+            } catch (err) {
+                document.getElementById('skills-content').innerHTML =
+                    `<p style="color:var(--accent);padding:40px;text-align:center;">Failed to load. Is the backend running?</p>`;
+            }
+        }
+
+        function buildSidebar() {
+            const categories = [...new Set(allSkills.map(s => s.category))];
+            const nav = document.getElementById('category-nav');
+            categories.forEach(cat => {
+                const li = document.createElement('li');
+                li.className = 'category-nav-item';
+                li.dataset.cat = cat;
+                li.onclick = () => filterByCategory(cat, li);
+                li.innerHTML = `${catIcons[cat] || '📁'} ${cat}`;
+                nav.appendChild(li);
+            });
+        }
+
+        function filterByCategory(cat, el) {
+            document.querySelectorAll('.category-nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            currentCategory = cat;
+
+            const filtered = cat === 'All' ? allSkills : allSkills.filter(s => s.category === cat);
+            renderSkills(filtered);
+        }
+
+        function renderSkills(skills) {
+            if (!skills.length) {
+                document.getElementById('skills-content').innerHTML =
+                    '<p style="color:var(--text-muted);text-align:center;padding:40px;">No skills found.</p>';
+                return;
+            }
+
+            const grouped = {};
+            skills.forEach(s => {
+                if (!grouped[s.category]) grouped[s.category] = [];
+                grouped[s.category].push(s);
+            });
+
+            document.getElementById('skills-content').innerHTML = Object.entries(grouped).map(([cat, catSkills]) => `
+        <div class="category-group">
+          <div class="category-group-header">
+            <span style="font-size:1.4rem;">${catIcons[cat] || '📁'}</span>
+            <div>
+              <h3 style="font-size:1rem; margin-bottom:2px;">${cat}</h3>
+              <p style="font-size:0.8rem;">${catSkills.length} skill${catSkills.length !== 1 ? 's' : ''}</p>
+            </div>
+          </div>
+          <div class="category-group-body">
+            ${catSkills.map(s => `
+              <div class="skill-card" onclick="loadResources(${s.id}, '${s.name}')">
+                <div class="skill-card-icon">${catIcons[s.category] || '📚'}</div>
+                <div class="skill-card-name">${s.name}</div>
+                <div class="skill-card-desc">${s.description || ''}</div>
+                <div style="margin-top: 10px;">
+                  <span class="badge badge-primary" style="font-size:0.7rem;">View Resources →</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+        }
+
+        async function loadResources(skillId, skillName) {
+            document.getElementById('resource-modal-content').innerHTML = `
+        <h2 style="margin-bottom:6px;">📚 ${skillName}</h2>
+        <p style="margin-bottom:24px;font-size:0.88rem;color:var(--text-muted);">Loading resources...</p>
+        <div style="text-align:center;"><div class="spinner spinner-lg" style="margin:0 auto;"></div></div>
+      `;
+            document.getElementById('resource-modal').classList.remove('hidden');
+
+            try {
+                const data = await api.get(`/skill-resources?skill_id=${skillId}`);
+                const resources = data.resources || [];
+
+                const typeBadge = {
+                    'Video': 'badge-danger', 'Course': 'badge-primary', 'Article': 'badge-success',
+                    'Book': 'badge-warning', 'Practice': 'badge-warning'
+                };
+                const typeEmoji = { 'Video': '🎬', 'Course': '🎓', 'Article': '📰', 'Book': '📖', 'Practice': '✏️' };
+
+                document.getElementById('resource-modal-content').innerHTML = `
+          <h2 style="margin-bottom:6px;">📚 ${skillName}</h2>
+          <p style="margin-bottom: 24px; font-size:0.88rem; color:var(--text-muted);">${resources.length} resource${resources.length !== 1 ? 's' : ''} available</p>
+          ${resources.length ? resources.map(r => `
+            <div class="resource-row">
+              <div class="resource-icon bg-purple">${typeEmoji[r.resource_type] || '📚'}</div>
+              <div class="resource-info">
+                <div class="resource-title">${r.title}</div>
+                <div class="resource-meta">
+                  <span class="badge ${typeBadge[r.resource_type] || 'badge-primary'}" style="font-size:0.7rem;">${r.resource_type}</span>
+                  <span style="font-size:0.78rem; color:var(--text-muted);">${r.platform}</span>
+                  ${r.duration ? `<span style="font-size:0.78rem; color:var(--text-muted);">⏱ ${r.duration}</span>` : ''}
+                  ${r.is_free ? '<span class="badge badge-success" style="font-size:0.7rem; padding: 2px 8px;">Free</span>' : '<span class="badge badge-warning" style="font-size:0.7rem; padding: 2px 8px;">Paid</span>'}
+                </div>
+              </div>
+              ${r.url ? `<a href="${r.url}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Open →</a>` : ''}
+            </div>
+          `).join('') : '<p style="color:var(--text-muted)">No resources found for this skill yet.</p>'}
+        `;
+            } catch (err) {
+                document.getElementById('resource-modal-content').innerHTML = `<p style="color:var(--accent)">${err.message}</p>`;
+            }
+        }
+
+        async function showCareerSkills(career) {
+            Toast.info(`Showing skills for: ${career}`);
+        }
+
+        document.getElementById('resource-modal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('resource-modal'))
+                document.getElementById('resource-modal').classList.add('hidden');
+        });
+
+        init();
+    </script>
+</body>
+
+</html>
